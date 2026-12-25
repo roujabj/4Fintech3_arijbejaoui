@@ -136,13 +136,7 @@ pipeline {
                         export KUBECONFIG
                         trap 'rm -f "$KUBECONFIG"' EXIT
 
-                        kubectl config set-cluster minikube                           --server=https://192.168.49.2:8443                           --certificate-authority=/etc/jenkins/kubernetes/ca.crt                           --embed-certs=true >/dev/null
-
-                        python3 -c 'import os, pathlib, json; p=pathlib.Path(os.environ["KUBECONFIG"]); p.write_text(p.read_text() + chr(10) + "users:" + chr(10) + "- name: jenkins-deployer" + chr(10) + "  user:" + chr(10) + "    token: " + json.dumps(os.environ["K8S_TOKEN"]) + chr(10))'
-
-                        kubectl config set-context jenkins-deploy                           --cluster=minikube                           --user=jenkins-deployer                           --namespace=devops >/dev/null
-
-                        kubectl config use-context jenkins-deploy >/dev/null
+                        python3 create-kubeconfig.py
 
                         kubectl set image deployment/backend                           backend=roujabj/backend:ci-${BUILD_NUMBER}
                         kubectl rollout status deployment/backend --timeout=180s
