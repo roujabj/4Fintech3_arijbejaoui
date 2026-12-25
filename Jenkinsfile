@@ -146,7 +146,7 @@ pipeline {
                             kubectl set image deployment/backend "backend=$BACKEND_IMAGE" || true
                             kubectl set image deployment/frontend "frontend=$FRONTEND_IMAGE" || true
                         }
-                        trap 'rollback; rm -f "$KUBECONFIG"' ERR
+                        trap 'rc=$?; if [ "$rc" -ne 0 ]; then rollback; fi; rm -f "$KUBECONFIG"; exit "$rc"' EXIT
 
                         kubectl set image deployment/backend backend=roujabj/backend:ci-${BUILD_NUMBER}
                         kubectl rollout status deployment/backend --timeout=180s
