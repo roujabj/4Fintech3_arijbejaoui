@@ -1,0 +1,9 @@
+.git
+.idea
+.vscode
+*.log
+.env
+.env.*
+**/src/test/
+**/target/*
+!target/backend-1.0.0.jar
