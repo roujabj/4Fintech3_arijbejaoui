@@ -121,7 +121,7 @@ pipeline {
 
         stage('Kubernetes Deploy') {
             when {
-                expression { return false }
+                expression { return env.JOB_NAME == 'second-cd' }
             }
             steps {
                 withCredentials([string(
@@ -138,10 +138,20 @@ pipeline {
 
                         python3 create-kubeconfig.py
 
-                        kubectl set image deployment/backend                           backend=roujabj/backend:ci-${BUILD_NUMBER}
+                        BACKEND_IMAGE="$(kubectl get deployment/backend -o jsonpath='{.spec.template.spec.containers[0].image}')"
+                        FRONTEND_IMAGE="$(kubectl get deployment/frontend -o jsonpath='{.spec.template.spec.containers[0].image}')"
+
+                        rollback() {
+                            echo "Echec du deploiement : restauration des images precedentes"
+                            kubectl set image deployment/backend "backend=$BACKEND_IMAGE" || true
+                            kubectl set image deployment/frontend "frontend=$FRONTEND_IMAGE" || true
+                        }
+                        trap 'rollback; rm -f "$KUBECONFIG"' ERR
+
+                        kubectl set image deployment/backend backend=roujabj/backend:ci-${BUILD_NUMBER}
                         kubectl rollout status deployment/backend --timeout=180s
 
-                        kubectl set image deployment/frontend                           frontend=roujabj/frontend:ci-${BUILD_NUMBER}
+                        kubectl set image deployment/frontend frontend=roujabj/frontend:ci-${BUILD_NUMBER}
                         kubectl rollout status deployment/frontend --timeout=180s
                     '''
                 }
