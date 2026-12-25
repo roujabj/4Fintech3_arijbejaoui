@@ -2,9 +2,15 @@ import os
 import sys
 import yaml
 
-token = os.environ.get("K8S_TOKEN")
+token_path = "/etc/jenkins/kubernetes/jenkins-deployer.token"
+try:
+    with open(token_path, encoding="utf-8") as token_file:
+        token = token_file.read().strip()
+except OSError as exc:
+    sys.exit(f"ERREUR : lecture du token Kubernetes impossible : {exc}")
+
 if not token:
-    sys.exit("ERREUR : K8S_TOKEN absent")
+    sys.exit("ERREUR : token Kubernetes vide")
 
 config = {
     "apiVersion": "v1",

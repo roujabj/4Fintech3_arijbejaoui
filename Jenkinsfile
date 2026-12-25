@@ -124,11 +124,7 @@ pipeline {
                 expression { return env.JOB_NAME == 'second-cd' }
             }
             steps {
-                withCredentials([string(
-                    credentialsId: 'kubernetes-token',
-                    variable: 'K8S_TOKEN'
-                )]) {
-                    sh '''
+                sh '''
                         set +x
                         set -eu
                         umask 077
@@ -153,8 +149,7 @@ pipeline {
 
                         kubectl set image deployment/frontend frontend=roujabj/frontend:ci-${BUILD_NUMBER}
                         kubectl rollout status deployment/frontend --timeout=180s
-                    '''
-                }
+                '''
             }
         }
 
